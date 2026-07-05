@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<title>LifeForge — Build Yourself Every Single Day</title>
+<meta name="description" content="LifeForge — a life progression system that turns self-improvement into an RPG.">
+<meta name="theme-color" content="#0A0A12">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%230A0A12%22/><path d=%22M50 18 C 32 40, 32 58, 50 82 C 68 58, 68 40, 50 18 Z%22 fill=%22%238B5CF6%22/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================= TOKENS ============================= */
+:root{
+  --bg:#0A0A12;
+  --bg-elev:#121220;
+  --bg-elev-2:#181829;
+  --glass: rgba(255,255,255,0.055);
+  --glass-border: rgba(255,255,255,0.09);
+  --purple:#8B6BF2;
+  --purple-deep:#6D28D9;
+  --blue:#22D3EE;
+  --gold:#FBBF24;
+  --white:#F5F5FA;
+  --gray:#9494A8;
+  --gray-dim:#66667a;
+  --danger:#F2687B;
+  --success:#4ADE80;
+  --r-sm:14px;
+  --r-md:20px;
+  --r-lg:28px;
+  --r-xl:36px;
+  --font-display:'Space Grotesk', sans-serif;
+  --font-body:'Inter', sans-serif;
+  --font-mono:'JetBrains Mono', monospace;
+  --ease: cubic-bezier(.22,1,.36,1);
+  --shadow-glow: 0 8px 40px -8px rgba(139,107,242,0.35);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0; background:radial-gradient(120% 100% at 50% -10%, #17172a 0%, #0A0A12 55%);
+  color:var(--white); font-family:var(--font-body);
+  overflow-x:hidden; overscroll-behavior-y:none;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{ background:var(--purple); color:#fff; }
+button{ font-family:inherit; }
+@media (prefers-reduced-motion: reduce){ *{ animation-duration:0.01ms !important; transition-duration:0.01ms !important; } }
+
+/* ============================= LAYOUT ============================= */
+#app{ max-width:520px; margin:0 auto; min-height:100vh; position:relative; padding-bottom:96px; }
+.screen{ display:none; animation: fadeUp .45s var(--ease); padding:0 18px; }
+.screen.active{ display:block; }
+@keyframes fadeUp{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+.topbar{ display:flex; align-items:center; justify-content:space-between; padding:22px 18px 8px; }
+.brandmark{ display:flex; align-items:center; gap:10px; }
+.brandmark svg{ width:26px; height:26px; }
+.brandmark span{ font-family:var(--font-display); font-weight:700; font-size:19px; letter-spacing:.2px; }
+.brandmark small{ display:block; font-size:10px; color:var(--gray); font-weight:500; letter-spacing:.4px; }
+
+.avatar-btn{ width:42px; height:42px; border-radius:50%; border:1.5px solid var(--glass-border); background:linear-gradient(155deg,var(--bg-elev-2),var(--bg-elev)); display:flex; align-items:center; justify-content:center; font-size:20px; cursor:pointer; position:relative; }
+.avatar-btn::after{ content:''; position:absolute; inset:-3px; border-radius:50%; border:1.5px solid var(--purple); opacity:.5; }
+
+/* ============================= GLASS + CARDS ============================= */
+.glass{ background:var(--glass); backdrop-filter:blur(22px) saturate(160%); -webkit-backdrop-filter:blur(22px) saturate(160%); border:1px solid var(--glass-border); }
+.card{ border-radius:var(--r-lg); padding:20px; margin-bottom:14px; background:linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02)); border:1px solid var(--glass-border); position:relative; overflow:hidden; }
+.card:active{ transform:scale(0.985); }
+.card-title{ font-family:var(--font-display); font-weight:600; font-size:15px; display:flex; align-items:center; gap:8px; margin:0 0 12px; color:var(--white); }
+.card-title .muted{ color:var(--gray); font-weight:500; font-size:12px; margin-left:auto; }
+
+.section-label{ font-size:12px; text-transform:uppercase; letter-spacing:1.4px; color:var(--gray-dim); font-weight:700; margin:26px 4px 10px; }
+
+/* ============================= BUTTONS ============================= */
+.btn{ border:none; cursor:pointer; border-radius:999px; padding:14px 22px; font-weight:700; font-size:14.5px; font-family:var(--font-body); display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:transform .18s var(--ease), box-shadow .18s var(--ease); position:relative; }
+.btn:active{ transform:scale(0.95); }
+.btn-primary{ background:linear-gradient(135deg, var(--purple), var(--purple-deep)); color:#fff; box-shadow:0 10px 30px -8px rgba(139,107,242,0.55); }
+.btn-ghost{ background:var(--glass); color:var(--white); border:1px solid var(--glass-border); }
+.btn-block{ width:100%; }
+.btn-sm{ padding:9px 16px; font-size:12.5px; }
+
+/* ============================= BOTTOM NAV ============================= */
+.bottomnav{ position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:center; z-index:40; padding:0 18px 18px; pointer-events:none; }
+.bottomnav-inner{ pointer-events:auto; width:100%; max-width:340px; display:flex; justify-content:space-around; align-items:center; padding:10px 8px; border-radius:28px; background:rgba(20,20,32,0.72); backdrop-filter:blur(24px) saturate(180%); -webkit-backdrop-filter:blur(24px) saturate(180%); border:1px solid var(--glass-border); box-shadow:0 12px 40px -10px rgba(0,0,0,0.6); }
+.navbtn{ background:none; border:none; color:var(--gray); display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 18px; border-radius:20px; cursor:pointer; transition:color .25s, background .25s; }
+.navbtn svg{ width:22px; height:22px; transition:transform .3s var(--ease); }
+.navbtn.active{ color:var(--white); background:linear-gradient(135deg, rgba(139,107,242,0.28), rgba(34,211,238,0.14)); }
+.navbtn.active svg{ transform:translateY(-1px) scale(1.05); }
+.navbtn span{ font-size:10.5px; font-weight:700; letter-spacing:.2px; }
+
+/* ============================= HOME ============================= */
+.greeting-block h1{ font-family:var(--font-display); font-size:24px; margin:2px 0 4px; font-weight:700; }
+.greeting-block p{ margin:0; color:var(--gray); font-size:13.5px; }
+.quote-card{ margin-top:16px; padding:16px 18px; border-radius:var(--r-md); background:linear-gradient(135deg, rgba(139,107,242,0.18), rgba(34,211,238,0.08)); border:1px solid rgba(139,107,242,0.25); font-size:13.5px; color:#ddd6ff; font-style:italic; }
+
+.stat-row{ display:flex; gap:10px; margin-top:16px; }
+.stat-pill{ flex:1; border-radius:var(--r-md); padding:14px 10px; text-align:center; }
+.stat-pill .val{ font-family:var(--font-mono); font-weight:700; font-size:19px; }
+.stat-pill .lbl{ font-size:10.5px; color:var(--gray); margin-top:2px; text-transform:uppercase; letter-spacing:.6px; }
+
+.ring-wrap{ display:flex; align-items:center; gap:18px; }
+.ring-wrap svg{ transform:rotate(-90deg); }
+.ring-track{ stroke:rgba(255,255,255,0.08); }
+.ring-fill{ stroke:url(#ringGrad); stroke-linecap:round; transition:stroke-dashoffset .8s var(--ease); }
+.ring-center{ font-family:var(--font-mono); font-size:22px; font-weight:700; }
+
+.task-item{ display:flex; align-items:center; gap:12px; padding:13px 14px; border-radius:var(--r-md); background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); margin-bottom:9px; transition:background .3s; }
+.task-item.done{ opacity:.55; }
+.check{ width:26px; height:26px; border-radius:50%; border:2px solid var(--purple); flex:none; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all .25s var(--ease); }
+.check.checked{ background:linear-gradient(135deg,var(--purple),var(--blue)); border-color:transparent; }
+.check svg{ width:13px; height:13px; opacity:0; transform:scale(0.5); transition:all .2s; }
+.check.checked svg{ opacity:1; transform:scale(1); }
+.task-info{ flex:1; min-width:0; }
+.task-info .t{ font-size:14px; font-weight:600; }
+.task-item.done .t{ text-decoration:line-through; }
+.task-meta{ display:flex; gap:8px; margin-top:3px; }
+.chip{ font-size:10px; padding:3px 8px; border-radius:20px; font-weight:700; letter-spacing:.3px; }
+.chip.easy{ background:rgba(74,222,128,0.15); color:var(--success); }
+.chip.medium{ background:rgba(251,191,36,0.15); color:var(--gold); }
+.chip.hard{ background:rgba(242,104,123,0.15); color:var(--danger); }
+.task-reward{ font-family:var(--font-mono); font-size:11px; color:var(--gray); flex:none; text-align:right; }
+
+.mini-preview{ display:flex; gap:12px; align-items:center; }
+.mini-bottle{ width:46px; height:70px; flex:none; }
+.mini-tree{ font-size:34px; flex:none; }
+
+.fab{ position:fixed; right:24px; bottom:110px; width:54px; height:54px; border-radius:50%; background:linear-gradient(135deg,var(--purple),var(--blue)); display:flex; align-items:center; justify-content:center; box-shadow:0 12px 30px -6px rgba(139,107,242,0.6); z-index:35; border:none; cursor:pointer;}
+.fab svg{ width:24px; height:24px; }
+
+/* ============================= LIFE BOTTLE ============================= */
+.bottle-stage{ display:flex; flex-direction:column; align-items:center; padding:20px 0 6px; position:relative; }
+.floating-goals{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:14px; }
+.goal-float{ font-size:10.5px; padding:6px 12px; border-radius:20px; background:rgba(255,255,255,0.05); border:1px solid var(--glass-border); color:var(--gray); animation:floaty 4s ease-in-out infinite; }
+.goal-float:nth-child(2){ animation-delay:.6s; } .goal-float:nth-child(3){ animation-delay:1.2s; }
+@keyframes floaty{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
+
+.bottle-svg-wrap{ position:relative; width:190px; height:290px; }
+.bottle-percent{ font-family:var(--font-mono); font-weight:700; font-size:15px; margin-top:10px; color:var(--blue); }
+.bottle-day-label{ color:var(--gray); font-size:12px; margin-top:2px; }
+
+.milestone-track{ display:flex; overflow-x:auto; gap:10px; padding:16px 2px 6px; scrollbar-width:none; }
+.milestone-track::-webkit-scrollbar{ display:none; }
+.milestone-pip{ flex:none; width:64px; height:64px; border-radius:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--gray-dim); }
+.milestone-pip.hit{ background:linear-gradient(150deg, rgba(139,107,242,0.35), rgba(34,211,238,0.18)); border-color:rgba(139,107,242,0.5); color:#fff; box-shadow:0 6px 20px -6px rgba(139,107,242,0.5); }
+.milestone-pip span{ font-size:8.5px; color:var(--gray); font-weight:600; text-transform:uppercase; margin-top:2px;}
+.milestone-pip.hit span{ color:#c9c2ff; }
+
+.tree-stage-box{ display:flex; align-items:center; gap:16px; padding:20px; }
+.tree-emoji{ font-size:52px; filter:drop-shadow(0 6px 18px rgba(139,107,242,0.4)); }
+
+/* ============================= CALENDAR ============================= */
+.cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:6px; }
+.cal-dow{ text-align:center; font-size:10px; color:var(--gray-dim); font-weight:700; padding-bottom:4px; }
+.cal-cell{ aspect-ratio:1; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; background:rgba(255,255,255,0.03); border:1px solid transparent; color:var(--gray); position:relative; }
+.cal-cell.today{ border-color:var(--blue); color:#fff; }
+.cal-cell.complete{ background:linear-gradient(150deg,var(--purple),var(--purple-deep)); color:#fff; }
+.cal-cell.partial{ background:rgba(251,191,36,0.2); color:var(--gold); }
+.cal-cell.missed{ background:rgba(242,104,123,0.08); color:var(--danger); }
+.cal-cell.future{ opacity:.35; }
+.cal-cell.empty{ background:none; }
+
+.heat-legend{ display:flex; gap:14px; margin-top:12px; font-size:10.5px; color:var(--gray); align-items:center; flex-wrap:wrap;}
+.heat-legend i{ width:10px; height:10px; border-radius:3px; display:inline-block; margin-right:5px; vertical-align:middle;}
+
+.bar-row{ display:flex; align-items:flex-end; gap:8px; height:90px; margin-top:10px; }
+.bar-col{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:6px; height:100%; }
+.bar{ width:100%; border-radius:6px 6px 3px 3px; background:linear-gradient(180deg,var(--blue),var(--purple)); min-height:4px; transition:height .6s var(--ease); }
+.bar-col span{ font-size:9px; color:var(--gray-dim); }
+
+.mood-row{ display:flex; justify-content:space-between; gap:6px; margin-top:8px; }
+.mood-opt{ flex:1; font-size:22px; padding:10px 0; text-align:center; border-radius:14px; background:rgba(255,255,255,0.03); cursor:pointer; border:1px solid transparent; }
+.mood-opt.active{ background:rgba(139,107,242,0.22); border-color:var(--purple); }
+
+/* ============================= MODALS / SHEETS ============================= */
+.overlay{ position:fixed; inset:0; background:rgba(4,4,10,0.6); backdrop-filter:blur(4px); z-index:60; opacity:0; pointer-events:none; transition:opacity .3s; }
+.overlay.show{ opacity:1; pointer-events:auto; }
+.sheet{ position:fixed; left:0; right:0; bottom:0; max-width:520px; margin:0 auto; background:linear-gradient(180deg, var(--bg-elev-2), var(--bg-elev) 60%); border-radius:28px 28px 0 0; border:1px solid var(--glass-border); border-bottom:none; padding:10px 20px calc(24px + env(safe-area-inset-bottom)); z-index:61; transform:translateY(100%); transition:transform .4s var(--ease); max-height:88vh; overflow-y:auto; }
+.sheet.show{ transform:translateY(0); }
+.sheet-handle{ width:38px; height:4px; border-radius:3px; background:var(--glass-border); margin:6px auto 16px; }
+.sheet h2{ font-family:var(--font-display); font-size:19px; margin:0 0 4px; }
+.field{ margin-bottom:14px; }
+.field label{ font-size:11.5px; color:var(--gray); font-weight:700; text-transform:uppercase; letter-spacing:.5px; display:block; margin-bottom:6px; }
+.field input[type=text], .field input[type=number], .field select, .field textarea{ width:100%; padding:13px 14px; border-radius:14px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.04); color:var(--white); font-size:14.5px; font-family:inherit; }
+.field textarea{ resize:none; }
+.segmented{ display:flex; gap:6px; background:rgba(255,255,255,0.04); border-radius:14px; padding:4px; }
+.segmented button{ flex:1; border:none; background:none; color:var(--gray); padding:9px 0; border-radius:10px; font-weight:700; font-size:12.5px; cursor:pointer; }
+.segmented button.active{ background:linear-gradient(135deg,var(--purple),var(--purple-deep)); color:#fff; }
+.avatar-grid{ display:flex; flex-wrap:wrap; gap:8px; }
+.avatar-opt{ width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; background:rgba(255,255,255,0.04); border:2px solid transparent; cursor:pointer; }
+.avatar-opt.active{ border-color:var(--purple); }
+
+.center-modal{ position:fixed; inset:0; z-index:70; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .3s; padding:20px;}
+.center-modal.show{ opacity:1; pointer-events:auto; }
+.modal-card{ width:100%; max-width:340px; border-radius:28px; padding:32px 26px; text-align:center; background:linear-gradient(160deg, var(--bg-elev-2), var(--bg-elev)); border:1px solid var(--glass-border); transform:scale(0.85); transition:transform .4s var(--ease); }
+.center-modal.show .modal-card{ transform:scale(1); }
+
+/* ============================= ONBOARDING ============================= */
+#onboarding{ position:fixed; inset:0; z-index:100; background:radial-gradient(120% 100% at 50% 0%, #1b1a33 0%, #0A0A12 60%); display:flex; flex-direction:column; }
+.ob-progress{ display:flex; gap:6px; padding:20px 20px 0; }
+.ob-progress i{ flex:1; height:4px; border-radius:3px; background:rgba(255,255,255,0.08); }
+.ob-progress i.done{ background:linear-gradient(90deg,var(--purple),var(--blue)); }
+.ob-step{ flex:1; display:none; flex-direction:column; padding:30px 26px; overflow-y:auto; }
+.ob-step.active{ display:flex; animation:fadeUp .5s var(--ease); }
+.ob-logo{ width:74px; height:74px; margin:20px auto 18px; }
+.ob-title{ font-family:var(--font-display); font-size:26px; font-weight:700; text-align:center; margin:0 0 8px; }
+.ob-sub{ text-align:center; color:var(--gray); font-size:14px; margin:0 0 26px; }
+.ob-footer{ padding:16px 26px calc(20px + env(safe-area-inset-bottom)); }
+.goal-input-row{ display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.goal-num{ width:26px; height:26px; border-radius:50%; background:rgba(139,107,242,0.2); color:var(--purple); font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; flex:none; }
+
+/* ============================= PARTICLES / FX ============================= */
+#particles{ position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+.particle{ position:absolute; border-radius:50%; background:radial-gradient(circle, rgba(139,107,242,0.8), transparent 70%); animation:drift linear infinite; }
+@keyframes drift{ from{ transform:translateY(110vh) translateX(0); } to{ transform:translateY(-10vh) translateX(20px); } }
+.confetti-canvas{ position:fixed; inset:0; z-index:80; pointer-events:none; }
+
+.empty-state{ text-align:center; padding:44px 20px; color:var(--gray); }
+.empty-state .glyph{ font-size:44px; margin-bottom:14px; }
+.empty-state p{ font-size:13.5px; margin:0 0 16px; }
+
+.badge-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.badge-cell{ aspect-ratio:1; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:22px; background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); position:relative; }
+.badge-cell.locked{ opacity:.28; filter:grayscale(1); }
+.badge-cell.unlocked{ background:linear-gradient(150deg, rgba(251,191,36,0.2), rgba(139,107,242,0.15)); border-color:rgba(251,191,36,0.4); }
+
+.toast-wrap{ position:fixed; top:16px; left:0; right:0; display:flex; justify-content:center; z-index:90; pointer-events:none; }
+.toast{ background:rgba(20,20,32,0.9); border:1px solid var(--glass-border); backdrop-filter:blur(20px); padding:11px 18px; border-radius:16px; font-size:13px; font-weight:600; transform:translateY(-30px); opacity:0; transition:all .4s var(--ease); display:flex; gap:8px; align-items:center; }
+.toast.show{ transform:translateY(0); opacity:1; }
+
+.focus-screen{ position:fixed; inset:0; z-index:95; background:radial-gradient(120% 100% at 50% 10%, #1b1a33, #05050a 70%); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.focus-timer{ font-family:var(--font-mono); font-size:64px; font-weight:700; margin:26px 0; letter-spacing:1px; }
+
+.skeleton{ background:linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.08), rgba(255,255,255,0.03)); background-size:200% 100%; animation:shimmer 1.6s infinite; border-radius:var(--r-md); }
+@keyframes shimmer{ 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
+
+::-webkit-scrollbar{ width:0; height:0; }
+</style>
+</head>
+<body>
+
+<div id="particles"></div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ============ BOOT / SKELETON ============ -->
+<div id="boot" style="min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+  <svg width="64" height="64" viewBox="0 0 100 100"><path d="M50 18 C 32 40, 32 58, 50 82 C 68 58, 68 40, 50 18 Z" fill="#8B6BF2"/></svg>
+  <div style="font-family:'Space Grotesk'; margin-top:14px; font-weight:700; letter-spacing:.5px;">LifeForge</div>
+  <div style="color:#8484a0; font-size:12px; margin-top:4px;">loading your journey…</div>
+</div>
+
+<!-- ============ ONBOARDING ============ -->
+<div id="onboarding" style="display:none;">
+  <div class="ob-progress" id="obProgress"></div>
+
+  <div class="ob-step active" data-step="0">
+    <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+      <svg class="ob-logo" viewBox="0 0 100 100"><path d="M50 18 C 32 40, 32 58, 50 82 C 68 58, 68 40, 50 18 Z" fill="#8B6BF2"/><path d="M50 30 C 38 46, 38 56, 50 72 C 62 56, 62 46, 50 30 Z" fill="#22D3EE" opacity="0.6"/></svg>
+      <div class="ob-title">LifeForge</div>
+      <div class="ob-sub">Build Yourself Every Single Day.<br>A life progression system, not a to-do list.</div>
+    </div>
+    <div class="ob-footer"><button class="btn btn-primary btn-block" onclick="OB.next()">Begin the journey</button></div>
+  </div>
+
+  <div class="ob-step" data-step="1">
+    <div class="ob-title" style="font-size:22px;">Who's leveling up?</div>
+    <div class="ob-sub">This stays on your device only.</div>
+    <div class="field"><label>Full name</label><input type="text" id="obName" placeholder="e.g. Aditya Sharma"></div>
+    <div class="field"><label>Nickname</label><input type="text" id="obNick" placeholder="What should we call you?"></div>
+    <div class="field"><label>Choose an avatar</label><div class="avatar-grid" id="obAvatarGrid"></div></div>
+    <div class="ob-footer"><button class="btn btn-primary btn-block" onclick="OB.saveProfile()">Continue</button></div>
+  </div>
+
+  <div class="ob-step" data-step="2">
+    <div class="ob-title" style="font-size:22px;">Your 3 biggest life goals</div>
+    <div class="ob-sub">Big picture. These float above your Life Bottle.</div>
+    <div id="obGoalsWrap"></div>
+    <div class="ob-footer"><button class="btn btn-primary btn-block" onclick="OB.saveGoals()">Continue</button></div>
+  </div>
+
+  <div class="ob-step" data-step="3">
+    <div class="ob-title" style="font-size:22px;">10 daily goals</div>
+    <div class="ob-sub">Themes you want every day to include.</div>
+    <div id="obDailyGoalsWrap" style="max-height:340px; overflow-y:auto;"></div>
+    <div class="ob-footer"><button class="btn btn-primary btn-block" onclick="OB.saveDailyGoals()">Continue</button></div>
+  </div>
+
+  <div class="ob-step" data-step="4">
+    <div class="ob-title" style="font-size:22px;">Build your first 10 tasks</div>
+    <div class="ob-sub">Quick add — you can edit these anytime.</div>
+    <div id="obTasksWrap" style="max-height:300px; overflow-y:auto;"></div>
+    <button class="btn btn-ghost btn-sm" style="margin-top:4px;" onclick="OB.addTaskRow()">+ Add another task</button>
+    <div class="ob-footer"><button class="btn btn-primary btn-block" onclick="OB.finish()">Finish setup</button></div>
+  </div>
+
+  <div class="ob-step" data-step="5">
+    <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+      <div style="font-size:52px;">✨</div>
+      <div class="ob-title">Your Journey Begins.</div>
+      <div class="ob-sub">Level 1 · 0 XP · Day 1 of forever</div>
+    </div>
+    <div class="ob-footer"><button class="btn btn-primary btn-block" onclick="OB.enterApp()">Enter LifeForge</button></div>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" style="display:none;">
+
+  <!-- HOME -->
+  <div class="screen" id="screen-home">
+    <div class="topbar">
+      <div class="brandmark">
+        <svg viewBox="0 0 100 100"><path d="M50 18 C 32 40, 32 58, 50 82 C 68 58, 68 40, 50 18 Z" fill="#8B6BF2"/></svg>
+        <div><span>LifeForge</span><small>Level up in real life</small></div>
+      </div>
+      <button class="avatar-btn" id="homeAvatarBtn" onclick="UI.openProfile()"></button>
+    </div>
+
+    <div class="greeting-block">
+      <h1 id="greetingText">Hey there</h1>
+      <p id="greetingSub">Ready to build today?</p>
+      <div class="quote-card" id="quoteCard"></div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-pill glass"><div class="val" id="statLevel">1</div><div class="lbl">Level</div></div>
+      <div class="stat-pill glass"><div class="val" id="statCoins">0</div><div class="lbl">Coins</div></div>
+      <div class="stat-pill glass"><div class="val" id="statStreak">0🔥</div><div class="lbl">Streak</div></div>
+      <div class="stat-pill glass"><div class="val" id="statBest">0</div><div class="lbl">Best</div></div>
+    </div>
+
+    <div class="section-label">Today's progress</div>
+    <div class="card">
+      <div class="ring-wrap">
+        <svg width="88" height="88" viewBox="0 0 88 88">
+          <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8B6BF2"/><stop offset="100%" stop-color="#22D3EE"/></linearGradient></defs>
+          <circle class="ring-track" cx="44" cy="44" r="38" stroke-width="8" fill="none"></circle>
+          <circle class="ring-fill" id="dayRing" cx="44" cy="44" r="38" stroke-width="8" fill="none" stroke-dasharray="238.76" stroke-dashoffset="238.76"></circle>
+        </svg>
+        <div>
+          <div class="ring-center" id="dayRingLabel">0 / 0</div>
+          <div style="color:var(--gray); font-size:12px; margin-top:2px;" id="dayRingSub">tasks complete</div>
+          <div style="color:var(--gray-dim); font-size:11px; margin-top:6px;" id="xpToNext">0 XP to next level</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Today's tasks</div>
+    <div id="taskListHome"></div>
+
+    <div class="section-label">Your world</div>
+    <div class="card" onclick="UI.goTo('bottle')">
+      <div class="card-title">Life Bottle & Tree <span class="muted">tap to view</span></div>
+      <div class="mini-preview">
+        <svg class="mini-bottle" id="miniBottle" viewBox="0 0 60 100"></svg>
+        <div class="mini-tree" id="miniTree">🌱</div>
+        <div style="flex:1;">
+          <div style="font-size:13px; font-weight:700;" id="miniBottleLabel">0 days of consistency</div>
+          <div style="font-size:11.5px; color:var(--gray); margin-top:2px;" id="miniTreeLabel">Seed stage</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="challengeCardWrap"></div>
+    <div id="bossCardWrap"></div>
+
+    <div class="section-label">Achievements</div>
+    <div class="card" onclick="UI.openAchievements()">
+      <div class="card-title">🏅 Badge Collection <span class="muted" id="badgeCountLbl">0/10</span></div>
+      <div class="badge-grid" id="badgeMiniGrid"></div>
+    </div>
+
+    <div class="quote-card" style="margin-top:4px; background:linear-gradient(135deg, rgba(34,211,238,0.14), rgba(139,107,242,0.1)); border-color:rgba(34,211,238,0.25);" id="futureMe"></div>
+
+    <div style="height:20px;"></div>
+  </div>
+
+  <!-- LIFE BOTTLE -->
+  <div class="screen" id="screen-bottle">
+    <div class="topbar"><div class="brandmark"><span style="font-family:var(--font-display); font-weight:700; font-size:19px;">Life Bottle</span></div></div>
+    <div class="bottle-stage">
+      <div class="floating-goals" id="floatingGoals"></div>
+      <div class="bottle-svg-wrap"><svg id="bigBottle" width="190" height="290" viewBox="0 0 190 290"></svg></div>
+      <div class="bottle-percent" id="bottlePercent">0%</div>
+      <div class="bottle-day-label" id="bottleDayLabel">0 consistent days</div>
+    </div>
+    <div class="section-label">Milestones</div>
+    <div class="milestone-track" id="milestoneTrack"></div>
+
+    <div class="section-label">Life Tree</div>
+    <div class="card tree-stage-box">
+      <div class="tree-emoji" id="treeEmojiBig">🌱</div>
+      <div>
+        <div style="font-weight:700; font-size:15px;" id="treeStageLabel">Seed</div>
+        <div style="color:var(--gray); font-size:12px; margin-top:3px;" id="treeStageSub">Grows together with your bottle</div>
+      </div>
+    </div>
+    <div class="card" style="text-align:center; padding:16px;">
+      <div style="font-size:11.5px; color:var(--gray); letter-spacing:.4px;">SEED → SPROUT → PLANT → YOUNG TREE → TREE → LARGE TREE → GOLDEN TREE → LEGEND TREE</div>
+    </div>
+    <div style="height:20px;"></div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="screen" id="screen-calendar">
+    <div class="topbar"><div class="brandmark"><span style="font-family:var(--font-display); font-weight:700; font-size:19px;">Calendar</span></div></div>
+    <div class="card">
+      <div class="card-title" id="calMonthLabel">Month <span class="muted" id="calConsistency">0% consistency</span></div>
+      <div class="cal-grid" id="calDows"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="heat-legend">
+        <span><i style="background:linear-gradient(150deg,var(--purple),var(--purple-deep));"></i>Perfect day</span>
+        <span><i style="background:rgba(251,191,36,0.5);"></i>Partial</span>
+        <span><i style="background:rgba(242,104,123,0.25);"></i>Missed</span>
+        <span><i style="background:transparent; border:1px solid var(--blue);"></i>Today</span>
+      </div>
+    </div>
+
+    <div class="section-label">Weekly XP</div>
+    <div class="card"><div class="bar-row" id="xpBarRow"></div></div>
+
+    <div class="section-label">How's today going?</div>
+    <div class="card">
+      <div class="mood-row" id="moodRow"></div>
+    </div>
+
+    <div class="section-label">Personal records</div>
+    <div class="card" id="recordsCard"></div>
+    <div style="height:20px;"></div>
+  </div>
+
+  <div class="bottomnav">
+    <div class="bottomnav-inner">
+      <button class="navbtn active" data-screen="home" onclick="UI.goTo('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="navbtn" data-screen="bottle" onclick="UI.goTo('bottle')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>
+        <span>Bottle</span>
+      </button>
+      <button class="navbtn" data-screen="calendar" onclick="UI.goTo('calendar')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <span>Calendar</span>
+      </button>
+    </div>
+  </div>
+
+  <button class="fab" onclick="UI.openAddTask()"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+
+<!-- ============ OVERLAY + SHEETS ============ -->
+<div class="overlay" id="overlay" onclick="UI.closeAllSheets()"></div>
+
+<div class="sheet" id="sheetAddTask">
+  <div class="sheet-handle"></div>
+  <h2 id="taskSheetTitle">New Task</h2>
+  <div class="field"><label>Title</label><input type="text" id="taskTitle" placeholder="e.g. Read 10 pages"></div>
+  <div class="field"><label>Difficulty</label>
+    <div class="segmented" id="taskDifficulty">
+      <button class="active" data-v="easy" onclick="UI.setSeg(this)">Easy · 10xp</button>
+      <button data-v="medium" onclick="UI.setSeg(this)">Medium · 20xp</button>
+      <button data-v="hard" onclick="UI.setSeg(this)">Hard · 40xp</button>
+    </div>
+  </div>
+  <div class="field"><label>Priority</label>
+    <div class="segmented" id="taskPriority">
+      <button data-v="low" onclick="UI.setSeg(this)">Low</button>
+      <button class="active" data-v="medium" onclick="UI.setSeg(this)">Medium</button>
+      <button data-v="high" onclick="UI.setSeg(this)">High</button>
+    </div>
+  </div>
+  <div style="display:flex; gap:12px;">
+    <div class="field" style="flex:1;"><label>Est. minutes</label><input type="number" id="taskTime" placeholder="15" min="1"></div>
+    <div class="field" style="flex:1;"><label>Reminder</label><input type="text" id="taskReminder" placeholder="e.g. 7:00 AM"></div>
+  </div>
+  <button class="btn btn-primary btn-block" onclick="UI.saveTask()">Save Task</button>
+  <button class="btn btn-ghost btn-block" style="margin-top:8px;" id="taskDeleteBtn" onclick="UI.deleteTask()">Delete task</button>
+</div>
+
+<div class="sheet" id="sheetProfile">
+  <div class="sheet-handle"></div>
+  <h2>Profile & Settings</h2>
+  <div class="card" style="display:flex; align-items:center; gap:14px;">
+    <div class="avatar-btn" id="profileAvatarPreview" style="width:52px; height:52px; font-size:24px;"></div>
+    <div><div style="font-weight:700;" id="profileNameLbl"></div><div style="color:var(--gray); font-size:12px;" id="profileNickLbl"></div></div>
+  </div>
+
+  <div class="section-label">Why I started</div>
+  <div class="card" id="whyIStarted" style="font-size:13px; color:#ddd6ff;"></div>
+
+  <div class="section-label">Personal records</div>
+  <div class="card" id="profileRecords"></div>
+
+  <div class="section-label">Customize</div>
+  <div class="card">
+    <label style="font-size:11.5px; color:var(--gray); font-weight:700; text-transform:uppercase; letter-spacing:.5px;">Accent color</label>
+    <div style="display:flex; gap:10px; margin:10px 0 16px;" id="accentSwatches"></div>
+    <label style="font-size:11.5px; color:var(--gray); font-weight:700; text-transform:uppercase; letter-spacing:.5px;">Animation intensity</label>
+    <div class="segmented" style="margin-top:8px;" id="animIntensitySeg">
+      <button data-v="low" onclick="UI.setAnimIntensity(this)">Calm</button>
+      <button class="active" data-v="normal" onclick="UI.setAnimIntensity(this)">Normal</button>
+      <button data-v="high" onclick="UI.setAnimIntensity(this)">Vivid</button>
+    </div>
+  </div>
+
+  <div class="section-label">Focus Mode</div>
+  <div class="card" onclick="UI.openFocus()">
+    <div class="card-title">⏱ Start a focus session <span class="muted">earn bonus XP</span></div>
+  </div>
+
+  <div class="section-label">Data</div>
+  <div class="card" style="display:flex; gap:10px;">
+    <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="Store.exportData()">Export</button>
+    <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="document.getElementById('importFile').click()">Import</button>
+    <button class="btn btn-ghost btn-sm" style="flex:1; color:var(--danger);" onclick="UI.confirmReset()">Reset</button>
+  </div>
+  <input type="file" id="importFile" accept="application/json" style="display:none;" onchange="Store.importData(event)">
+  <div style="height:10px;"></div>
+</div>
+
+<div class="sheet" id="sheetAchievements">
+  <div class="sheet-handle"></div>
+  <h2>Achievement Gallery</h2>
+  <div class="badge-grid" id="badgeFullGrid" style="margin-top:6px;"></div>
+  <div style="height:10px;"></div>
+</div>
+
+<div class="center-modal" id="modalLevelUp">
+  <div class="modal-card">
+    <div style="font-size:46px;">🎉</div>
+    <div style="font-family:var(--font-display); font-weight:700; font-size:22px; margin-top:8px;">Level Up!</div>
+    <div style="color:var(--gray); font-size:13.5px; margin-top:4px;">You've reached</div>
+    <div style="font-family:var(--font-mono); font-size:38px; font-weight:700; color:var(--purple); margin:8px 0;" id="levelUpNum">2</div>
+    <button class="btn btn-primary btn-block" onclick="UI.closeCenterModal('modalLevelUp')">Keep Building</button>
+  </div>
+</div>
+
+<div class="center-modal" id="modalBadge">
+  <div class="modal-card">
+    <div style="font-size:46px;" id="badgeModalEmoji">🏅</div>
+    <div style="font-family:var(--font-display); font-weight:700; font-size:20px; margin-top:8px;" id="badgeModalName">New Badge</div>
+    <div style="color:var(--gray); font-size:13px; margin-top:4px;" id="badgeModalDesc"></div>
+    <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="UI.closeCenterModal('modalBadge')">Nice!</button>
+  </div>
+</div>
+
+<div class="center-modal" id="modalConfirm">
+  <div class="modal-card">
+    <div style="font-size:34px;">⚠️</div>
+    <div style="font-family:var(--font-display); font-weight:700; font-size:18px; margin-top:8px;" id="confirmTitle">Are you sure?</div>
+    <div style="color:var(--gray); font-size:13px; margin-top:4px;" id="confirmDesc"></div>
+    <div style="display:flex; gap:10px; margin-top:18px;">
+      <button class="btn btn-ghost" style="flex:1;" onclick="UI.closeCenterModal('modalConfirm')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1; background:linear-gradient(135deg,var(--danger),#c23a52);" id="confirmActionBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="focus-screen" id="focusScreen" style="display:none;">
+  <div style="color:var(--gray); font-size:13px; text-transform:uppercase; letter-spacing:1.5px;">Focus Mode</div>
+  <div class="focus-timer" id="focusTimerLbl">25:00</div>
+  <div style="display:flex; gap:12px;">
+    <button class="btn btn-primary" onclick="Focus.toggle()" id="focusToggleBtn">Start</button>
+    <button class="btn btn-ghost" onclick="Focus.close()">Close</button>
+  </div>
+  <div style="color:var(--gray-dim); font-size:11.5px; margin-top:20px;">Completing a session rewards bonus XP</div>
+</div>
+
+<canvas class="confetti-canvas" id="confettiCanvas" style="display:none;"></canvas>
+
+<script>
+/* =========================================================================
+   LIFEFORGE — CORE APPLICATION
+   Vanilla JS, IndexedDB-backed, offline-first.
+   ========================================================================= */
+
+/* -------------------------- IndexedDB wrapper -------------------------- */
+const DB = (() => {
+  let db;
+  const NAME = 'lifeforge_db', STORE = 'state', VERSION = 1;
+  function open(){
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(NAME, VERSION);
+      req.onupgradeneeded = () => { req.result.createObjectStore(STORE); };
+      req.onsuccess = () => { db = req.result; resolve(db); };
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function get(key){
+    if(!db) await open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readonly');
+      const r = tx.objectStore(STORE).get(key);
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+  }
+  async function set(key, val){
+    if(!db) await open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put(val, key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  return { open, get, set };
+})();
+
+/* -------------------------- Utilities -------------------------- */
+const $ = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+const todayStr = (d=new Date()) => {
+  const yy=d.getFullYear(), mm=String(d.getMonth()+1).padStart(2,'0'), dd=String(d.getDate()).padStart(2,'0');
+  return `${yy}-${mm}-${dd}`;
+};
+const uid = () => 't_' + Math.random().toString(36).slice(2,10);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+const QUOTES = [
+  "Aaj ka din, kal ka level. Chal shuru karte hain.",
+  "Thoda thoda karke, roz thoda better banna hai.",
+  "Consistency hi asli talent hai — bas ruk mat.",
+  "Tera best version tujhe hi banana padega, koi aur nahi.",
+  "Chhoti jeet bhi jeet hoti hai. Aaj ek task, kal ek habit.",
+  "Girna theek hai, ruk jaana nahi.",
+  "Apne aap se competition rakh, kisi aur se nahi.",
+  "Ek task complete, ek kadam aage.",
+];
+const FUTURE_ME = [
+  "Kal ka tu, aaj ke tujhse shukriya bolega.",
+  "Har din thoda mushkil lagta hai, par har din tu strong ho raha hai.",
+  "Neend se pehle ek baar apni progress dekh — tu aage badh raha hai.",
+  "Tu already better hai jitna kal tha. Bas isi tarah chalte raho.",
+];
+const CHALLENGES = [
+  {icon:'💧', title:'Drink 8 glasses of water'},
+  {icon:'📖', title:'Read for 15 minutes'},
+  {icon:'🚶', title:'Walk 5,000 steps'},
+  {icon:'🧘', title:'Meditate for 5 minutes'},
+  {icon:'🏋️', title:'Exercise for 20 minutes'},
+  {icon:'📵', title:'No social media for 2 hours'},
+  {icon:'🙏', title:"Write one thing you're grateful for"},
+];
+const AVATARS = ['🧑','👩','🧔','👨‍🦱','👩‍🦰','🧑‍🎓','🧑‍💻','🦸','🧙','🥷','🧑‍🚀','🐉'];
+const ACCENTS = [
+  {name:'Violet', c1:'#8B6BF2', c2:'#6D28D9'},
+  {name:'Cyan', c1:'#22D3EE', c2:'#0891B2'},
+  {name:'Rose', c1:'#F2687B', c2:'#B91C4A'},
+  {name:'Gold', c1:'#FBBF24', c2:'#B45309'},
+  {name:'Emerald', c1:'#4ADE80', c2:'#15803D'},
+];
+const TREE_STAGES = ['Seed','Sprout','Small Plant','Healthy Plant','Flowering Plant','Young Tree','Mature Tree','Golden Tree','Ancient Tree','World Tree'];
+const TREE_EMOJI = ['🌱','🌿','🪴','🪴','🌸','🌳','🌳','🌟🌳','🌲','✨🌳'];
+const MILESTONES = [7,14,21,30,45,60,80,100,130,180];
+const BADGES = [
+  {id:'bronze', emoji:'🥉', name:'Bronze', desc:'Reach Level 2', check:s=>s.level>=2},
+  {id:'silver', emoji:'🥈', name:'Silver', desc:'Reach Level 5', check:s=>s.level>=5},
+  {id:'gold', emoji:'🥇', name:'Gold', desc:'Reach Level 10', check:s=>s.level>=10},
+  {id:'diamond', emoji:'💎', name:'Diamond', desc:'Reach Level 20', check:s=>s.level>=20},
+  {id:'streak7', emoji:'🔥', name:'Consistent', desc:'7 day streak', check:s=>s.streak>=7},
+  {id:'master', emoji:'👑', name:'Master', desc:'30 perfect days', check:s=>s.bottleDays>=30},
+  {id:'legend', emoji:'🌟', name:'Legend', desc:'100 perfect days', check:s=>s.bottleDays>=100},
+  {id:'secret', emoji:'🎭', name:'Secret', desc:'Complete a 5x combo', check:s=>s.maxCombo>=5},
+  {id:'boss', emoji:'⚔️', name:'Boss Slayer', desc:'Win a Sunday Boss Fight', check:s=>s.bossWins>=1},
+  {id:'challenge', emoji:'🎯', name:'Challenger', desc:'Complete 7 daily challenges', check:s=>s.challengesCompleted>=7},
+];
+
+function defaultState(){
+  return {
+    deviceId: 'dev_'+Math.random().toString(36).slice(2,12),
+    createdAt: Date.now(),
+    onboarded: false,
+    profile: { name:'', nickname:'', avatar:'🧑' },
+    goals: ['','',''],
+    dailyGoals: [],
+    tasks: [],
+    completions: {},
+    xp: 0, level: 1, coins: 0,
+    streak: 0, longestStreak: 0, lastPerfectDate: null,
+    bottleDays: 0,
+    maxCombo: 0, bossWins: 0, challengesCompleted: 0,
+    badges: {},
+    mood: {},
+    focusSessions: [],
+    dailyChallengeCompleted: {},
+    settings: { accentIdx:0, animIntensity:'normal' },
+  };
+}
+
+/* -------------------------- Store -------------------------- */
+const Store = {
+  state: null,
+  async load(){
+    let s = await DB.get('state');
+    if(!s){ s = defaultState(); }
+    this.state = s;
+    return s;
+  },
+  async save(){ await DB.set('state', this.state); },
+
+  xpForLevel(level){ return level*100; },
+  recalcLevel(){
+    const s = this.state;
+    let lvl = 1, remaining = s.xp;
+    while(remaining >= this.xpForLevel(lvl)){ remaining -= this.xpForLevel(lvl); lvl++; }
+    const leveledUp = lvl > s.level;
+    s.level = lvl;
+    s._xpIntoLevel = remaining;
+    return leveledUp;
+  },
+
+  todaysCompletions(){ return this.state.completions[todayStr()] || []; },
+
+  comboMultiplier(n){
+    if(n>=5) return 2;
+    if(n>=3) return 1.5;
+    if(n>=2) return 1.2;
+    return 1;
+  },
+
+  async toggleTask(taskId){
+    const s = this.state;
+    const day = todayStr();
+    if(!s.completions[day]) s.completions[day] = [];
+    const list = s.completions[day];
+    const idx = list.indexOf(taskId);
+    const task = s.tasks.find(t=>t.id===taskId);
+    if(!task) return;
+
+    if(idx >= 0){
+      list.splice(idx,1);
+      s.xp = Math.max(0, s.xp - task.xp);
+      s.coins = Math.max(0, s.coins - task.coins);
+    } else {
+      const countBefore = list.length;
+      const mult = this.comboMultiplier(countBefore+1);
+      const gainedXp = Math.round(task.xp * mult);
+      const gainedCoins = Math.round(task.coins * mult);
+      list.push(taskId);
+      s.xp += gainedXp;
+      s.coins += gainedCoins;
+      s.maxCombo = Math.max(s.maxCombo, countBefore+1);
+      if(mult > 1) UI.toast(`⚡ Combo x${mult}! +${gainedXp} XP`);
+      this.checkPerfectDay();
+    }
+    const leveledUp = this.recalcLevel();
+    this.checkBadges();
+    await this.save();
+    UI.renderAll();
+    if(leveledUp) UI.showLevelUp(s.level);
+  },
+
+  checkPerfectDay(){
+    const s = this.state;
+    const day = todayStr();
+    if(s.tasks.length===0) return;
+    const done = (s.completions[day]||[]).length;
+    if(done >= s.tasks.length && s.lastPerfectDate !== day){
+      s.lastPerfectDate = day;
+      s.bottleDays += 1;
+      s.streak = this.computeStreak();
+      s.longestStreak = Math.max(s.longestStreak, s.streak);
+      UI.toast('🌟 Perfect day! Bottle filling up…');
+    }
+  },
+
+  computeStreak(){
+    const s = this.state;
+    let count = 0;
+    let d = new Date();
+    while(true){
+      const key = todayStr(d);
+      const done = (s.completions[key]||[]).length;
+      const isPerfect = s.tasks.length>0 && done >= s.tasks.length;
+      if(isPerfect){ count++; d.setDate(d.getDate()-1); }
+      else break;
+    }
+    return count;
+  },
+
+  checkBadges(){
+    const s = this.state;
+    for(const b of BADGES){
+      if(!s.badges[b.id] && b.check(s)){
+        s.badges[b.id] = Date.now();
+        setTimeout(()=>UI.showBadge(b), 500);
+      }
+    }
+  },
+
+  dailyChallengeForToday(){
+    const day = todayStr();
+    const dayNum = Math.floor(new Date(day).getTime()/86400000);
+    return CHALLENGES[dayNum % CHALLENGES.length];
+  },
+
+  async completeDailyChallenge(){
+    const s = this.state;
+    const day = todayStr();
+    if(s.dailyChallengeCompleted[day]) return;
+    s.dailyChallengeCompleted[day] = true;
+    s.xp += 25; s.coins += 15;
+    s.challengesCompleted = (s.challengesCompleted||0) + 1;
+    this.recalcLevel();
+    this.checkBadges();
+    await this.save();
+    UI.toast('🎯 Challenge complete! +25 XP +15 coins');
+    UI.renderAll();
+  },
+
+  isSunday(){ return new Date().getDay() === 0; },
+
+  async completeBoss(){
+    const s = this.state;
+    const day = todayStr();
+    const done = (s.completions[day]||[]).length;
+    if(done < s.tasks.length || s.tasks.length===0){
+      UI.toast('Complete all tasks today to defeat the boss!');
+      return;
+    }
+    if(s.badges['boss_'+day]) return;
+    s.badges['boss_'+day] = Date.now();
+    s.bossWins = (s.bossWins||0)+1;
+    s.xp += 100; s.coins += 60;
+    this.recalcLevel();
+    this.checkBadges();
+    await this.save();
+    UI.toast('⚔️ Boss defeated! +100 XP +60 coins');
+    UI.renderAll();
+  },
+
+  async setMood(key){
+    this.state.mood[todayStr()] = key;
+    await this.save();
+    UI.renderCalendar();
+  },
+
+  exportData(){
+    const blob = new Blob([JSON.stringify(this.state,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `lifeforge-backup-${todayStr()}.json`;
+    a.click(); URL.revokeObjectURL(url);
+    UI.toast('📤 Backup exported');
+  },
+  importData(evt){
+    const file = evt.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try{
+        const parsed = JSON.parse(reader.result);
+        Store.state = Object.assign(defaultState(), parsed);
+        await Store.save();
+        UI.toast('📥 Backup restored');
+        UI.renderAll();
+      }catch(e){ UI.toast('⚠️ Invalid backup file'); }
+    };
+    reader.readAsText(file);
+  },
+  async resetAll(){
+    Store.state = defaultState();
+    await Store.save();
+    location.reload();
+  }
+};
+
+/* -------------------------- Onboarding Controller -------------------------- */
+const OB = {
+  step: 0, totalSteps: 6,
+  tempTasks: [],
+  init(){
+    const prog = $('#obProgress');
+    prog.innerHTML = Array.from({length:this.totalSteps}).map(()=>'<i></i>').join('');
+    const grid = $('#obAvatarGrid');
+    grid.innerHTML = AVATARS.map((a,i)=>`<div class="avatar-opt ${i===0?'active':''}" data-a="${a}" onclick="OB.pickAvatar(this)">${a}</div>`).join('');
+    $('#obGoalsWrap').innerHTML = [0,1,2].map(i=>`
+      <div class="goal-input-row"><div class="goal-num">${i+1}</div>
+      <input type="text" class="ob-goal" id="obGoal${i}" placeholder="e.g. Build a business I'm proud of" style="flex:1; padding:12px 14px; border-radius:14px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.04); color:#fff; font-size:14px;"></div>`).join('');
+    const suggestions = ['Move my body','Eat clean','Read something','Sleep on time','Drink enough water','Learn a new skill','Connect with someone','Reflect / journal','Do deep work','Avoid distractions'];
+    $('#obDailyGoalsWrap').innerHTML = suggestions.map((sug,i)=>`
+      <div class="goal-input-row"><div class="goal-num">${i+1}</div>
+      <input type="text" class="ob-dgoal" value="${sug}" style="flex:1; padding:12px 14px; border-radius:14px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.04); color:#fff; font-size:14px;"></div>`).join('');
+    this.tempTasks = [
+      {t:'Drink a glass of water on waking', d:'easy'},
+      {t:'Make the bed', d:'easy'},
+      {t:'15 min walk', d:'medium'},
+      {t:'Read 10 pages', d:'medium'},
+      {t:'Plan tomorrow', d:'easy'},
+      {t:'No phone in bed', d:'medium'},
+      {t:'Workout', d:'hard'},
+      {t:'Deep work block', d:'hard'},
+      {t:'Gratitude note', d:'easy'},
+      {t:'Meditate 5 min', d:'medium'},
+    ];
+    this.renderTasks();
+    this.updateProgress();
+  },
+  updateProgress(){
+    $$('#obProgress i').forEach((el,i)=> el.classList.toggle('done', i<=this.step));
+  },
+  goToStep(n){
+    $$('.ob-step').forEach(el=>el.classList.remove('active'));
+    $(`.ob-step[data-step="${n}"]`).classList.add('active');
+    this.step = n; this.updateProgress();
+  },
+  next(){ this.goToStep(1); },
+  pickAvatar(el){ $$('.avatar-opt').forEach(a=>a.classList.remove('active')); el.classList.add('active'); },
+  saveProfile(){
+    const name = $('#obName').value.trim() || 'Player';
+    const nick = $('#obNick').value.trim() || name.split(' ')[0];
+    const avatar = $('.avatar-opt.active')?.dataset.a || '🧑';
+    Store.state.profile = { name, nickname:nick, avatar };
+    this.goToStep(2);
+  },
+  saveGoals(){
+    Store.state.goals = [0,1,2].map(i => $('#obGoal'+i).value.trim() || `Life goal ${i+1}`);
+    this.goToStep(3);
+  },
+  saveDailyGoals(){
+    Store.state.dailyGoals = $$('.ob-dgoal').map(i=>i.value.trim()).filter(Boolean);
+    this.goToStep(4);
+  },
+  renderTasks(){
+    $('#obTasksWrap').innerHTML = this.tempTasks.map((tk,i)=>`
+      <div class="goal-input-row">
+        <div class="goal-num">${i+1}</div>
+        <input type="text" style="flex:1; padding:12px 14px; border-radius:14px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.04); color:#fff; font-size:13.5px;" value="${tk.t}" onchange="OB.tempTasks[${i}].t=this.value">
+        <select style="padding:12px 8px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid var(--glass-border); color:#fff; font-size:12px;" onchange="OB.tempTasks[${i}].d=this.value">
+          <option value="easy" ${tk.d==='easy'?'selected':''}>Easy</option>
+          <option value="medium" ${tk.d==='medium'?'selected':''}>Med</option>
+          <option value="hard" ${tk.d==='hard'?'selected':''}>Hard</option>
+        </select>
+      </div>`).join('');
+  },
+  addTaskRow(){ this.tempTasks.push({t:'New task', d:'easy'}); this.renderTasks(); },
+  finish(){
+    const xpMap = {easy:10, medium:20, hard:40};
+    const coinMap = {easy:5, medium:10, hard:20};
+    Store.state.tasks = this.tempTasks.filter(t=>t.t.trim()).map(t => ({
+      id: uid(), title: t.t.trim(), difficulty: t.d, priority:'medium', time:15,
+      xp: xpMap[t.d], coins: coinMap[t.d], reminder:''
+    }));
+    this.goToStep(5);
+  },
+  async enterApp(){
+    Store.state.onboarded = true;
+    await Store.save();
+    document.getElementById('onboarding').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    Store.recalcLevel();
+    UI.renderAll();
+    UI.confettiBurst();
+  }
+};
+
+/* -------------------------- UI Controller -------------------------- */
+const UI = {
+  currentScreen: 'home',
+  currentEditTaskId: null,
+
+  toast(msg){
+    const el = document.createElement('div');
+    el.className = 'toast'; el.textContent = msg;
+    $('#toastWrap').appendChild(el);
+    requestAnimationFrame(()=>el.classList.add('show'));
+    setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>el.remove(),400); }, 2600);
+  },
+
+  goTo(screen){
+    this.currentScreen = screen;
+    $$('.screen').forEach(s=>s.classList.remove('active'));
+    $('#screen-'+screen).classList.add('active');
+    $$('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.screen===screen));
+    if(screen==='bottle') this.renderBottle();
+    if(screen==='calendar') this.renderCalendar();
+    window.scrollTo(0,0);
+  },
+
+  greetingByHour(){
+    const h = new Date().getHours();
+    if(h<5) return 'Still up?';
+    if(h<12) return 'Good Morning';
+    if(h<17) return 'Good Afternoon';
+    if(h<21) return 'Good Evening';
+    return 'Good Night';
+  },
+
+  renderAll(){
+    this.renderHome();
+    if(this.currentScreen==='bottle') this.renderBottle();
+    if(this.currentScreen==='calendar') this.renderCalendar();
+  },
+
+  renderHome(){
+    const s = Store.state;
+    $('#homeAvatarBtn').textContent = s.profile.avatar;
+    $('#greetingText').textContent = `${this.greetingByHour()}, ${s.profile.nickname || 'Player'}`;
+    const dayIdx = Math.floor(Date.now()/86400000);
+    $('#quoteCard').textContent = '“' + QUOTES[dayIdx % QUOTES.length] + '”';
+    $('#futureMe').textContent = '🌙 ' + FUTURE_ME[dayIdx % FUTURE_ME.length];
+
+    $('#statLevel').textContent = s.level;
+    $('#statCoins').textContent = s.coins;
+    $('#statStreak').textContent = s.streak + '🔥';
+    $('#statBest').textContent = s.longestStreak;
+
+    const done = Store.todaysCompletions().length;
+    const total = s.tasks.length;
+    const pct = total ? done/total : 0;
+    const R = 38, C = 2*Math.PI*R;
+    const ring = $('#dayRing');
+    ring.setAttribute('stroke-dasharray', C.toFixed(2));
+    ring.setAttribute('stroke-dashoffset', (C*(1-pct)).toFixed(2));
+    $('#dayRingLabel').textContent = `${done} / ${total}`;
+    $('#dayRingSub').textContent = total? 'tasks complete' : 'add your first task';
+    const xpInto = s._xpIntoLevel ?? s.xp;
+    const xpNeed = Store.xpForLevel(s.level);
+    $('#xpToNext').textContent = `${xpNeed - xpInto} XP to next level`;
+
+    const wrap = $('#taskListHome');
+    if(!s.tasks.length){
+      wrap.innerHTML = `<div class="empty-state"><div class="glyph">🗒️</div><p>No tasks yet. Every legend starts with a first step.</p><button class="btn btn-primary btn-sm" onclick="UI.openAddTask()">Add your first task</button></div>`;
+    } else {
+      const doneIds = Store.todaysCompletions();
+      wrap.innerHTML = s.tasks.map(t=>{
+        const isDone = doneIds.includes(t.id);
+        return `<div class="task-item ${isDone?'done':''}">
+          <div class="check ${isDone?'checked':''}" onclick="Store.toggleTask('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg></div>
+          <div class="task-info" onclick="UI.openAddTask('${t.id}')">
+            <div class="t">${t.title}</div>
+            <div class="task-meta"><span class="chip ${t.difficulty}">${t.difficulty}</span>${t.reminder?`<span style="font-size:10px; color:var(--gray-dim);">⏰ ${t.reminder}</span>`:''}</div>
+          </div>
+          <div class="task-reward">+${t.xp}xp<br>+${t.coins}c</div>
+        </div>`;
+      }).join('');
+    }
+
+    $('#miniBottle').innerHTML = this.bottleSvg(60,100, this.bottlePct());
+    $('#miniTree').textContent = TREE_EMOJI[this.treeStageIdx()];
+    $('#miniBottleLabel').textContent = `${s.bottleDays} days of consistency`;
+    $('#miniTreeLabel').textContent = TREE_STAGES[this.treeStageIdx()] + ' stage';
+
+    const chal = Store.dailyChallengeForToday();
+    const chalDone = !!s.dailyChallengeCompleted[todayStr()];
+    $('#challengeCardWrap').innerHTML = `
+      <div class="section-label">Daily Challenge</div>
+      <div class="card" style="border-color:rgba(34,211,238,0.3);">
+        <div class="card-title">${chal.icon} ${chal.title} <span class="muted">+25xp</span></div>
+        <button class="btn ${chalDone?'btn-ghost':'btn-primary'} btn-sm btn-block" ${chalDone?'disabled':''} onclick="Store.completeDailyChallenge()">${chalDone?'Completed ✓':'Mark complete'}</button>
+      </div>`;
+
+    if(Store.isSunday()){
+      const bossDone = !!s.badges['boss_'+todayStr()];
+      $('#bossCardWrap').innerHTML = `
+        <div class="section-label">Sunday Boss Fight</div>
+        <div class="card" style="border-color:rgba(242,104,123,0.35); background:linear-gradient(160deg, rgba(242,104,123,0.12), rgba(139,107,242,0.06));">
+          <div class="card-title">⚔️ Complete every task today <span class="muted">+100xp +60c</span></div>
+          <button class="btn ${bossDone?'btn-ghost':'btn-primary'} btn-sm btn-block" ${bossDone?'disabled':''} onclick="Store.completeBoss()">${bossDone?'Boss Defeated ✓':'Claim Victory'}</button>
+        </div>`;
+    } else { $('#bossCardWrap').innerHTML = ''; }
+
+    const unlockedCount = Object.keys(s.badges).filter(k=>BADGES.find(b=>b.id===k)).length;
+    $('#badgeCountLbl').textContent = `${unlockedCount}/${BADGES.length}`;
+    $('#badgeMiniGrid').innerHTML = BADGES.slice(0,8).map(b=>`<div class="badge-cell ${s.badges[b.id]?'unlocked':'locked'}">${b.emoji}</div>`).join('');
+  },
+
+  bottlePct(){
+    const s = Store.state;
+    return clamp(s.bottleDays / 180, 0, 1);
+  },
+  treeStageIdx(){
+    const pct = this.bottlePct();
+    return clamp(Math.floor(pct * (TREE_STAGES.length-1)), 0, TREE_STAGES.length-1);
+  },
+  bottleSvg(w,h,pct){
+    const liquidH = (h-14) * pct;
+    const y = h - 6 - liquidH;
+    return `
+      <defs>
+        <linearGradient id="liqGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#22D3EE"/>
+          <stop offset="100%" stop-color="#8B6BF2"/>
+        </linearGradient>
+        <clipPath id="bottleClip"><path d="M${w*0.35} ${h*0.06} h${w*0.3} v${h*0.14} l${w*0.22} ${h*0.32} v${h*0.38} a${w*0.1} ${w*0.1} 0 0 1 -${w*0.1} ${w*0.1} h-${w*0.44} a${w*0.1} ${w*0.1} 0 0 1 -${w*0.1} -${w*0.1} v-${h*0.38} l${w*0.22} -${h*0.32} z"/></clipPath>
+      </defs>
+      <path d="M${w*0.35} ${h*0.06} h${w*0.3} v${h*0.14} l${w*0.22} ${h*0.32} v${h*0.38} a${w*0.1} ${w*0.1} 0 0 1 -${w*0.1} ${w*0.1} h-${w*0.44} a${w*0.1} ${w*0.1} 0 0 1 -${w*0.1} -${w*0.1} v-${h*0.38} l${w*0.22} -${h*0.32} z" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>
+      <g clip-path="url(#bottleClip)">
+        <rect x="0" y="${y}" width="${w}" height="${h}" fill="url(#liqGrad)" opacity="0.85"/>
+      </g>
+    `;
+  },
+
+  renderBottle(){
+    const s = Store.state;
+    $('#bigBottle').innerHTML = this.bottleSvg(190,290, this.bottlePct());
+    $('#bottlePercent').textContent = Math.round(this.bottlePct()*100) + '%';
+    $('#bottleDayLabel').textContent = `${s.bottleDays} consistent days`;
+    $('#floatingGoals').innerHTML = s.goals.filter(Boolean).map(g=>`<div class="goal-float">✦ ${g}</div>`).join('') || `<div class="goal-float">Set your life goals in Profile</div>`;
+    $('#milestoneTrack').innerHTML = MILESTONES.map(m=>{
+      const hit = s.bottleDays >= m;
+      return `<div class="milestone-pip ${hit?'hit':''}">${m}<span>days</span></div>`;
+    }).join('');
+    const tIdx = this.treeStageIdx();
+    $('#treeEmojiBig').textContent = TREE_EMOJI[tIdx];
+    $('#treeStageLabel').textContent = TREE_STAGES[tIdx];
+    $('#treeStageSub').textContent = `${s.bottleDays}/180 days toward World Tree`;
+  },
+
+  renderCalendar(){
+    const s = Store.state;
+    const now = new Date();
+    const year = now.getFullYear(), month = now.getMonth();
+    $('#calMonthLabel').innerHTML = now.toLocaleString('default',{month:'long', year:'numeric'});
+    const first = new Date(year, month, 1);
+    const startDow = first.getDay();
+    const daysInMonth = new Date(year, month+1, 0).getDate();
+
+    $('#calDows').innerHTML = ['S','M','T','W','T','F','S'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+
+    let cells = '';
+    for(let i=0;i<startDow;i++) cells += `<div class="cal-cell empty"></div>`;
+    let perfectCount = 0, partialCount = 0, missedCount = 0, pastDays=0;
+    for(let d=1; d<=daysInMonth; d++){
+      const dateObj = new Date(year, month, d);
+      const key = todayStr(dateObj);
+      const isToday = key === todayStr();
+      const isFuture = dateObj > now && !isToday;
+      const doneCount = (s.completions[key]||[]).length;
+      let cls = 'future';
+      if(!isFuture){
+        pastDays++;
+        if(s.tasks.length>0 && doneCount >= s.tasks.length){ cls='complete'; perfectCount++; }
+        else if(doneCount>0){ cls='partial'; partialCount++; }
+        else { cls='missed'; missedCount++; }
+      }
+      if(isToday) cls += ' today';
+      cells += `<div class="cal-cell ${cls}">${d}</div>`;
+    }
+    $('#calGrid').innerHTML = cells;
+    const consistency = pastDays? Math.round((perfectCount/pastDays)*100) : 0;
+    $('#calConsistency').textContent = consistency + '% consistency';
+
+    let barsHtml = '';
+    const xpByDay = [];
+    for(let i=6;i>=0;i--){
+      const d = new Date(); d.setDate(d.getDate()-i);
+      const key = todayStr(d);
+      const doneIds = s.completions[key]||[];
+      const xpSum = doneIds.reduce((acc,tid)=>{
+        const t = s.tasks.find(x=>x.id===tid);
+        return acc + (t?t.xp:0);
+      },0);
+      xpByDay.push({d, xpSum});
+    }
+    const maxXp = Math.max(50, ...xpByDay.map(x=>x.xpSum));
+    xpByDay.forEach(({d,xpSum})=>{
+      const hpct = clamp(xpSum/maxXp,0,1)*100;
+      barsHtml += `<div class="bar-col"><div class="bar" style="height:${hpct}%"></div><span>${d.toLocaleDateString('default',{weekday:'narrow'})}</span></div>`;
+    });
+    $('#xpBarRow').innerHTML = barsHtml;
+
+    const moodOpts = [['😞','low'],['😐','meh'],['🙂','good'],['😄','great'],['🤩','amazing']];
+    const todayMood = s.mood[todayStr()];
+    $('#moodRow').innerHTML = moodOpts.map(([e,k])=>`<div class="mood-opt ${todayMood===k?'active':''}" onclick="Store.setMood('${k}')">${e}</div>`).join('');
+
+    $('#recordsCard').innerHTML = this.recordsHtml();
+  },
+
+  recordsHtml(){
+    const s = Store.state;
+    const totalTasksCompleted = Object.values(s.completions).reduce((a,arr)=>a+arr.length,0);
+    const rows = [
+      ['Highest XP', s.xp],
+      ['Longest Streak', s.longestStreak + ' days'],
+      ['Highest Combo', s.maxCombo + 'x'],
+      ['Tasks Completed', totalTasksCompleted],
+      ['Coins Earned', s.coins],
+      ['Current Level', s.level],
+      ['Perfect Days', s.bottleDays],
+    ];
+    return rows.map(([l,v])=>`<div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--glass-border); font-size:13px;"><span style="color:var(--gray);">${l}</span><span style="font-family:var(--font-mono); font-weight:700;">${v}</span></div>`).join('');
+  },
+
+  openSheet(id){ $('#overlay').classList.add('show'); $('#'+id).classList.add('show'); },
+  closeAllSheets(){ $('#overlay').classList.remove('show'); $$('.sheet').forEach(s=>s.classList.remove('show')); },
+
+  openAddTask(taskId){
+    this.currentEditTaskId = taskId || null;
+    const s = Store.state;
+    if(taskId){
+      const t = s.tasks.find(x=>x.id===taskId);
+      $('#taskSheetTitle').textContent = 'Edit Task';
+      $('#taskTitle').value = t.title;
+      $('#taskTime').value = t.time;
+      $('#taskReminder').value = t.reminder||'';
+      $$('#taskDifficulty button').forEach(b=>b.classList.toggle('active', b.dataset.v===t.difficulty));
+      $$('#taskPriority button').forEach(b=>b.classList.toggle('active', b.dataset.v===t.priority));
+      $('#taskDeleteBtn').style.display = 'block';
+    } else {
+      $('#taskSheetTitle').textContent = 'New Task';
+      $('#taskTitle').value = ''; $('#taskTime').value=''; $('#taskReminder').value='';
+      $$('#taskDifficulty button').forEach((b,i)=>b.classList.toggle('active', i===0));
+      $$('#taskPriority button').forEach((b,i)=>b.classList.toggle('active', i===1));
+      $('#taskDeleteBtn').style.display = 'none';
+    }
+    this.openSheet('sheetAddTask');
+  },
+  setSeg(el){ el.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active')); el.classList.add('active'); },
+  async saveTask(){
+    const title = $('#taskTitle').value.trim();
+    if(!title){ this.toast('Give your task a title'); return; }
+    const diff = $('#taskDifficulty .active').dataset.v;
+    const pri = $('#taskPriority .active').dataset.v;
+    const time = parseInt($('#taskTime').value)||15;
+    const reminder = $('#taskReminder').value.trim();
+    const xpMap = {easy:10, medium:20, hard:40};
+    const coinMap = {easy:5, medium:10, hard:20};
+    const s = Store.state;
+    if(this.currentEditTaskId){
+      const t = s.tasks.find(x=>x.id===this.currentEditTaskId);
+      Object.assign(t, {title, difficulty:diff, priority:pri, time, reminder, xp:xpMap[diff], coins:coinMap[diff]});
+    } else {
+      s.tasks.push({ id:uid(), title, difficulty:diff, priority:pri, time, reminder, xp:xpMap[diff], coins:coinMap[diff] });
+    }
+    await Store.save();
+    this.closeAllSheets();
+    this.renderHome();
+  },
+  async deleteTask(){
+    const s = Store.state;
+    s.tasks = s.tasks.filter(t=>t.id!==this.currentEditTaskId);
+    await Store.save();
+    this.closeAllSheets();
+    this.renderHome();
+  },
+
+  openProfile(){
+    const s = Store.state;
+    $('#profileAvatarPreview').textContent = s.profile.avatar;
+    $('#profileNameLbl').textContent = s.profile.name || 'Player';
+    $('#profileNickLbl').textContent = '@'+(s.profile.nickname||'player').toLowerCase().replace(/\s+/g,'');
+    $('#whyIStarted').innerHTML = s.goals.filter(Boolean).map(g=>`<div style="margin-bottom:6px;">✦ ${g}</div>`).join('') || 'Add your life goals to remember why you started.';
+    $('#profileRecords').innerHTML = this.recordsHtml();
+    $('#accentSwatches').innerHTML = ACCENTS.map((a,i)=>`<div onclick="UI.setAccent(${i})" style="width:34px;height:34px;border-radius:50%;cursor:pointer;background:linear-gradient(135deg,${a.c1},${a.c2}); border:2px solid ${s.settings.accentIdx===i?'#fff':'transparent'};"></div>`).join('');
+    $$('#animIntensitySeg button').forEach(b=>b.classList.toggle('active', b.dataset.v===s.settings.animIntensity));
+    this.openSheet('sheetProfile');
+  },
+  async setAccent(i){
+    Store.state.settings.accentIdx = i;
+    const a = ACCENTS[i];
+    document.documentElement.style.setProperty('--purple', a.c1);
+    document.documentElement.style.setProperty('--purple-deep', a.c2);
+    await Store.save();
+    this.openProfile();
+    this.renderAll();
+  },
+  async setAnimIntensity(el){
+    this.setSeg(el);
+    Store.state.settings.animIntensity = el.dataset.v;
+    await Store.save();
+    Particles.rebuild();
+  },
+
+  openAchievements(){
+    const s = Store.state;
+    $('#badgeFullGrid').innerHTML = BADGES.map(b=>`
+      <div style="text-align:center;">
+        <div class="badge-cell ${s.badges[b.id]?'unlocked':'locked'}">${b.emoji}</div>
+        <div style="font-size:10px; margin-top:6px; color:var(--gray); font-weight:600;">${b.name}</div>
+      </div>`).join('');
+    this.openSheet('sheetAchievements');
+  },
+
+  showLevelUp(level){
+    $('#levelUpNum').textContent = level;
+    $('#modalLevelUp').classList.add('show');
+    this.confettiBurst();
+  },
+  showBadge(badge){
+    $('#badgeModalEmoji').textContent = badge.emoji;
+    $('#badgeModalName').textContent = badge.name + ' Badge';
+    $('#badgeModalDesc').textContent = badge.desc;
+    $('#modalBadge').classList.add('show');
+    this.confettiBurst();
+  },
+  closeCenterModal(id){ $('#'+id).classList.remove('show'); },
+
+  confirmReset(){
+    $('#confirmTitle').textContent = 'Reset everything?';
+    $('#confirmDesc').textContent = 'This deletes all progress, tasks, and stats on this device. This cannot be undone.';
+    $('#confirmActionBtn').onclick = () => Store.resetAll();
+    $('#modalConfirm').classList.add('show');
+  },
+
+  openFocus(){ this.closeAllSheets(); Focus.open(); },
+
+  confettiBurst(){
+    const canvas = $('#confettiCanvas');
+    canvas.style.display = 'block';
+    canvas.width = innerWidth; canvas.height = innerHeight;
+    const ctx = canvas.getContext('2d');
+    const colors = ['#8B6BF2','#22D3EE','#FBBF24','#4ADE80','#F2687B'];
+    let parts = Array.from({length:80}).map(()=>({
+      x: innerWidth/2, y: innerHeight/2,
+      vx:(Math.random()-0.5)*14, vy:(Math.random()-1.6)*14,
+      size: 4+Math.random()*5, color: colors[Math.floor(Math.random()*colors.length)],
+      rot: Math.random()*360, life:100
+    }));
+    let frame=0;
+    function tick(){
+      frame++;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      parts.forEach(p=>{
+        p.vy += 0.35; p.x+=p.vx; p.y+=p.vy; p.rot+=8; p.life--;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+        ctx.fillStyle = p.color; ctx.globalAlpha = clamp(p.life/100,0,1);
+        ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size);
+        ctx.restore();
+      });
+      parts = parts.filter(p=>p.life>0);
+      if(frame<110 && parts.length){ requestAnimationFrame(tick); }
+      else { canvas.style.display='none'; ctx.clearRect(0,0,canvas.width,canvas.height); }
+    }
+    tick();
+  }
+};
+
+/* -------------------------- Focus Mode -------------------------- */
+const Focus = {
+  duration: 25*60, remaining: 25*60, running:false, interval:null,
+  open(){ $('#focusScreen').style.display='flex'; this.remaining=this.duration; this.render(); },
+  close(){ this.pause(); $('#focusScreen').style.display='none'; },
+  render(){
+    const m = String(Math.floor(this.remaining/60)).padStart(2,'0');
+    const s = String(this.remaining%60).padStart(2,'0');
+    $('#focusTimerLbl').textContent = `${m}:${s}`;
+  },
+  toggle(){ this.running ? this.pause() : this.start(); },
+  start(){
+    this.running = true; $('#focusToggleBtn').textContent='Pause';
+    this.interval = setInterval(()=>{
+      this.remaining--; this.render();
+      if(this.remaining<=0){ this.complete(); }
+    },1000);
+  },
+  pause(){ this.running=false; clearInterval(this.interval); $('#focusToggleBtn').textContent='Start'; },
+  async complete(){
+    this.pause();
+    const s = Store.state;
+    s.focusSessions.push({date: todayStr(), minutes: Math.round(this.duration/60)});
+    s.xp += 30; s.coins += 15;
+    Store.recalcLevel();
+    await Store.save();
+    UI.toast('⏱ Focus session complete! +30 XP');
+    UI.confettiBurst();
+    UI.renderAll();
+    this.close();
+  }
+};
+
+/* -------------------------- Ambient particles -------------------------- */
+const Particles = {
+  build(){
+    const intensity = Store.state?.settings?.animIntensity || 'normal';
+    const count = intensity==='low'?0 : intensity==='high'?26:14;
+    const container = $('#particles');
+    container.innerHTML='';
+    for(let i=0;i<count;i++){
+      const p = document.createElement('div');
+      p.className='particle';
+      const size = 2+Math.random()*4;
+      p.style.width=size+'px'; p.style.height=size+'px';
+      p.style.left = Math.random()*100+'vw';
+      p.style.animationDuration = (12+Math.random()*14)+'s';
+      p.style.animationDelay = (Math.random()*10)+'s';
+      p.style.opacity = 0.15+Math.random()*0.35;
+      container.appendChild(p);
+    }
+  },
+  rebuild(){ this.build(); }
+};
+
+/* -------------------------- Boot -------------------------- */
+async function boot(){
+  await Store.load();
+  document.getElementById('boot').style.display='none';
+  const a = ACCENTS[Store.state.settings.accentIdx||0];
+  document.documentElement.style.setProperty('--purple', a.c1);
+  document.documentElement.style.setProperty('--purple-deep', a.c2);
+  Particles.build();
+
+  if(!Store.state.onboarded){
+    document.getElementById('onboarding').style.display='flex';
+    OB.init();
+  } else {
+    document.getElementById('app').style.display='block';
+    Store.recalcLevel();
+    UI.renderAll();
+  }
+
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+}
+boot();
+</script>
+</body>
+</html>
